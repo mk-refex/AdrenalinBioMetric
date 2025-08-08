@@ -1,0 +1,42 @@
+{
+  "development": {
+    "username": "sa",
+    "password": "muruku333",
+    "database": "adrenalin_bio_metric_db",
+    "host": "localhost\\SQLEXPRESS",
+    "dialect": "mssql",
+    "logging": false,
+    "dialectOptions": {
+      "options": {
+        "encrypt": true,
+        "trustServerCertificate": true
+      }
+    }
+  },
+  "test": {
+    "username": "sa",
+    "password": "muruku333",
+    "database": "adrenalin_bio_metric_db",
+    "host": "localhost\\SQLEXPRESS",
+    "dialect": "mssql",
+    "dialectOptions": {
+      "options": {
+        "encrypt": true,
+        "trustServerCertificate": true
+      }
+    }
+  },
+  "production": {
+    "username": "sa",
+    "password": "muruku333",
+    "database": "adrenalin_bio_metric_db",
+    "host": "localhost\\SQLEXPRESS",
+    "dialect": "mssql",
+    "dialectOptions": {
+      "options": {
+        "encrypt": true,
+        "trustServerCertificate": true
+      }
+    }
+  }
+}

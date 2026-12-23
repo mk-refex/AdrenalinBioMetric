@@ -22,16 +22,21 @@ module.exports = (sequelize) => {
         allowNull: false,
       },
       LogDateTime: {
-        type: DataTypes.CHAR,
+        type: DataTypes.DATE,
         allowNull: false,
+      },
+      IsTravelApproved: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
       },
     },
     {
       sequelize,
-      modelName: "AttendanceLog",
-      id: false,
-      createdAt: false,
-      updatedAt: false,
+      modelName: "AttendanceLogs",
+      tableName: "AttendanceLogs",
+      freezeTableName: true,
+      timestamps: false,
     }
   );
   AttendanceLog.removeAttribute("id");

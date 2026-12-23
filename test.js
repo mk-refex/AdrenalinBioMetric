@@ -2,7 +2,7 @@ const Sequelize = require("sequelize");
 
 // Database configuration
 const sequelize = new Sequelize("etimetracklite1", "sa", "muruku333", {
-  host: "localhost\\SQLEXPRESS",
+  host: "localhost",
   dialect: "mssql",
   dialectOptions: {
     options: {

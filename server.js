@@ -3,7 +3,7 @@ const sql = require("mssql");
 const config = {
   user: "sa",
   password: "muruku333",
-  server: "localhost\\SQLEXPRESS", // e.g., 'localhost' or 'RIL-MURUGESHK-1\\SQLEXPRESS'
+  server: "localhost",
   database: "etimetracklite1",
   options: {
     encrypt: true, // Use this if you're on Azure

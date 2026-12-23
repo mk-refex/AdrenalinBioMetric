@@ -1,2 +1,4 @@
 /node_modules
 /database_backup
+.env
+src/config/config.json

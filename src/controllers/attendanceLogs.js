@@ -64,7 +64,7 @@ module.exports = {
                [LogDate] AS [log_date],
                MIN([LogDateTime]) AS [in_time],
                MAX([LogDateTime]) AS [out_time],
-               MAX(CAST([IsTravelApproved] AS INT)) AS [is_travel_approved]
+               MAX(CAST([OnDuty] AS INT)) AS [on_duty]
         FROM [ADRENALIN_ATTENDANCE].[dbo].[AttendanceLogs]
         WHERE [LogDateTime] BETWEEN :startDate AND :endDate
         GROUP BY [EmployeeCode], [LogDate]
@@ -82,8 +82,8 @@ module.exports = {
           in_time: row.in_time,
           out_time: row.out_time,
         };
-        if (row.is_travel_approved === true || row.is_travel_approved === 1) {
-          item.is_travel_approved = true;
+        if (row.on_duty === true || row.on_duty === 1) {
+          item.on_duty = true;
         }
         return item;
       });
@@ -95,7 +95,7 @@ module.exports = {
       return status.ResponseStatus(res, 500, "Internal server error", error);
     }
   },
-  createTravelApprovedLogs: async (req, res) => {
+  createOnDutyLogs: async (req, res) => {
     try {
       const { emp_code, approved_dates } = req.body;
 
@@ -137,7 +137,7 @@ module.exports = {
           FROM [ADRENALIN_ATTENDANCE].[dbo].[AttendanceLogs]
           WHERE [EmployeeCode] = :employeeCode
             AND [LogDate] = :logDate
-            AND [IsTravelApproved] = 1
+            AND [OnDuty] = 1
             AND ([LogDateTime] = :inTime OR [LogDateTime] = :outTime)
           `,
           {
@@ -156,7 +156,7 @@ module.exports = {
             log_date: logDate,
             in_time: inTime,
             out_time: outTime,
-            is_travel_approved: true,
+            on_duty: true,
             skipped: true,
           });
           continue;
@@ -165,7 +165,7 @@ module.exports = {
         await sequelize.query(
           `
           INSERT INTO [ADRENALIN_ATTENDANCE].[dbo].[AttendanceLogs]
-            ([EmployeeCode], [LogDate], [LogDateTime], [IsTravelApproved])
+            ([EmployeeCode], [LogDate], [LogDateTime], [OnDuty])
           VALUES
             (:employeeCode, :logDate, :inTime, 1),
             (:employeeCode, :logDate, :outTime, 1)
@@ -185,14 +185,14 @@ module.exports = {
           log_date: logDate,
           in_time: inTime,
           out_time: outTime,
-          is_travel_approved: true,
+          on_duty: true,
         });
       }
 
       return status.ResponseStatus(
         res,
         201,
-        "Travel approved attendance logs created successfully",
+        "On duty attendance logs created successfully",
         created
       );
     } catch (error) {

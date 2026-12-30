@@ -114,12 +114,12 @@ module.exports = {
 
       const parsedDates = [];
       for (const dateValue of approved_dates) {
-        const parsedDate = moment(dateValue, "DD-MM-YYYY", true);
+        const parsedDate = moment(dateValue, ["DD-MM-YYYY", "YYYY-MM-DD"], true);
         if (!parsedDate.isValid()) {
           return status.ResponseStatus(
             res,
             400,
-            "Invalid approved date format. Please provide dates in DD-MM-YYYY format."
+            "Invalid approved date format. Please provide dates in DD-MM-YYYY or YYYY-MM-DD format."
           );
         }
         parsedDates.push(parsedDate);

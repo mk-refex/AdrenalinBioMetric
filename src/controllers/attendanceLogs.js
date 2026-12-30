@@ -1,6 +1,29 @@
 const { sequelize } = require("../models");
 const status = require("../helpers/Response");
 const moment = require("moment");
+
+const DATE_FORMATS = ["DD-MM-YYYY", "YYYY-MM-DD"];
+
+const parseDutyDate = (value) => {
+  if (typeof value !== "string" || !value.trim()) {
+    return null;
+  }
+  const parsedDate = moment(value.trim(), DATE_FORMATS, true);
+  return parsedDate.isValid() ? parsedDate.startOf("day") : null;
+};
+
+const isOffDay = (date) => {
+  const weekday = date.day();
+  if (weekday === 0) {
+    return true;
+  }
+  if (weekday === 6) {
+    const saturdayNumber = Math.ceil(date.date() / 7);
+    return saturdayNumber === 2 || saturdayNumber === 4;
+  }
+  return false;
+};
+
 module.exports = {
   // getAttendanceLogs: async (req, res) => {
   //   try {
@@ -97,14 +120,14 @@ module.exports = {
   },
   createOnDutyLogs: async (req, res) => {
     try {
-      const { emp_code, approved_dates } = req.body;
+      const { emp_code, on_duty_from, on_duty_to } = req.body;
 
       if (!emp_code || typeof emp_code !== "string" || !emp_code.trim()) {
         return status.ResponseStatus(res, 400, "emp_code is required");
       }
 
-      if (!Array.isArray(approved_dates) || approved_dates.length === 0) {
-        return status.ResponseStatus(res, 400, "approved_dates must be a non-empty array");
+      if (!on_duty_from || !on_duty_to) {
+        return status.ResponseStatus(res, 400, "on_duty_from and on_duty_to are required");
       }
 
       const employeeCode = emp_code.trim();
@@ -112,24 +135,42 @@ module.exports = {
         return status.ResponseStatus(res, 400, "emp_code cannot be longer than 10 characters");
       }
 
+      const fromDate = parseDutyDate(on_duty_from);
+      const toDate = parseDutyDate(on_duty_to);
+      if (!fromDate || !toDate) {
+        return status.ResponseStatus(
+          res,
+          400,
+          "Invalid date format. Please provide on_duty_from and on_duty_to in DD-MM-YYYY or YYYY-MM-DD format."
+        );
+      }
+
+      if (fromDate.isAfter(toDate)) {
+        return status.ResponseStatus(res, 400, "on_duty_from cannot be greater than on_duty_to.");
+      }
+
       const parsedDates = [];
-      for (const dateValue of approved_dates) {
-        const parsedDate = moment(dateValue, ["DD-MM-YYYY", "YYYY-MM-DD"], true);
-        if (!parsedDate.isValid()) {
-          return status.ResponseStatus(
-            res,
-            400,
-            "Invalid approved date format. Please provide dates in DD-MM-YYYY or YYYY-MM-DD format."
-          );
+      const currentDate = fromDate.clone();
+      while (currentDate.isSameOrBefore(toDate)) {
+        if (!isOffDay(currentDate)) {
+          parsedDates.push(currentDate.clone());
         }
-        parsedDates.push(parsedDate);
+        currentDate.add(1, "day");
+      }
+
+      if (parsedDates.length === 0) {
+        return status.ResponseStatus(
+          res,
+          400,
+          "No working days found between on_duty_from and on_duty_to."
+        );
       }
 
       const created = [];
       for (const parsedDate of parsedDates) {
         const logDate = parsedDate.format("YYYY-MM-DD");
         const inTime = `${logDate} 09:00:00`;
-        const outTime = `${logDate} 17:30:00`;
+        const outTime = parsedDate.day() === 6 ? `${logDate} 13:00:00` : `${logDate} 17:30:00`;
 
         const [existing] = await sequelize.query(
           `
